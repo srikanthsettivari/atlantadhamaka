@@ -1,0 +1,17 @@
+name = "atlantadhamaka-feeds"
+account_id = "9aeed6f306ccd14c35fc115890669564"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+workers_dev = true
+
+[browser]
+binding = "BROWSER"
+
+[[kv_namespaces]]
+binding = "FEEDS"
+id = "6b2a7d279e4c4799874b54f6ba36914e"
+
+# Midnight in US Eastern during daylight saving (04:00 UTC).
+[triggers]
+crons = ["0 4 * * *"]
