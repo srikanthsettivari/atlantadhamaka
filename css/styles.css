@@ -435,7 +435,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .card-photo img {
   width: 100%;
   height: 190px;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
+  background: #0c0c0c;
 }
 .card-photo span,
 .card-photo h3,

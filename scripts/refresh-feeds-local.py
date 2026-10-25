@@ -1,25 +1,25 @@
-"""Refresh YouTube Shorts, Instagram reels, and Google reviews into data/feeds.json."""
+"""Refresh YouTube Shorts + Instagram reels into data/feeds.json.
+
+Google reviews are shown on the site via the Elfsight embed (no API keys).
+"""
 import html
 import json
 import re
 import subprocess
+import time
 import unicodedata
-import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+from typing import Callable, Optional, TypeVar
+
+T = TypeVar("T")
 
 ROOT = Path(__file__).resolve().parents[1]
 FEEDS = ROOT / "data" / "feeds.json"
 REELS_DIR = ROOT / "images" / "instagram" / "reels"
 LOG = ROOT / "data" / "update.log"
-CONFIG = ROOT / "cron" / "config.php"
-GOOGLE_MAPS_URL = (
-    "https://www.google.com/maps/place/Atlanta+Dhamaka+Events/@33.9428254,-84.24944,17z/"
-    "data=!4m8!3m7!1s0x88f59b913f3a10d3:0x1b989d77c5ed5214!8m2!3d33.9428254!4d-84.24944"
-    "!9m1!1b1!16s%2Fg%2F11ynwrn099"
-)
 EDGE_CANDIDATES = [
     Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
     Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
@@ -35,6 +35,19 @@ def log(message: str) -> None:
     with LOG.open("a", encoding="utf-8") as handle:
         handle.write(line + "\n")
     print(line)
+
+
+def with_retries(fn: Callable[[], T], label: str, attempts: int = 10, delay_seconds: float = 3.0) -> T:
+    last: Optional[Exception] = None
+    for i in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as error:  # noqa: BLE001
+            last = error
+            log(f"{label} attempt {i}/{attempts} failed: {error}")
+            if i < attempts:
+                time.sleep(delay_seconds)
+    raise last if last else RuntimeError(f"{label} failed")
 
 
 def card_title(title: str) -> str:
@@ -118,68 +131,6 @@ def latest_reels():
     return found, stats
 
 
-def load_php_config() -> dict:
-    if not CONFIG.exists():
-        return {}
-    text = CONFIG.read_text(encoding="utf-8")
-    out = {}
-    for key in ("google_places_api_key", "google_place_id"):
-        match = re.search(rf'"{key}"\s*=>\s*"([^"]*)"', text)
-        if match:
-            out[key] = match.group(1)
-    return out
-
-
-def latest_google_reviews() -> dict:
-    cfg = load_php_config()
-    api_key = (cfg.get("google_places_api_key") or "").strip()
-    place_id = (cfg.get("google_place_id") or "").strip()
-    if not api_key or api_key.startswith("PASTE_"):
-        raise RuntimeError("google_places_api_key missing in cron/config.php")
-    if not place_id or place_id.startswith("PASTE_"):
-        raise RuntimeError("google_place_id missing in cron/config.php")
-    query = urllib.parse.urlencode(
-        {
-            "place_id": place_id,
-            "fields": "name,rating,user_ratings_total,reviews,url",
-            "reviews_sort": "newest",
-            "key": api_key,
-        }
-    )
-    url = "https://maps.googleapis.com/maps/api/place/details/json?" + query
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as response:
-        data = json.loads(response.read().decode("utf-8"))
-    if data.get("status") != "OK":
-        raise RuntimeError("Places API " + str(data.get("status")) + ": " + str(data.get("error_message", "")))
-    result = data.get("result") or {}
-    reviews = []
-    for item in result.get("reviews") or []:
-        author = (item.get("author_name") or "").strip()
-        text = (item.get("text") or "").strip()
-        if not author or not text:
-            continue
-        rating = int(round(float(item.get("rating") or 5)))
-        rating = max(1, min(5, rating))
-        reviews.append(
-            {
-                "author": author,
-                "text": text,
-                "rating": rating,
-                "time": item.get("relative_time_description") or "",
-                "photo": item.get("profile_photo_url") or "",
-            }
-        )
-    if not reviews:
-        raise RuntimeError("Places API returned 0 reviews")
-    return {
-        "rating": round(float(result["rating"]), 1) if "rating" in result else None,
-        "count": int(result["user_ratings_total"]) if "user_ratings_total" in result else len(reviews),
-        "url": result.get("url") or GOOGLE_MAPS_URL,
-        "reviews": reviews,
-    }
-
-
 def save_thumbnail(reel_id: str, src: str) -> None:
     if not src:
         raise RuntimeError("no thumbnail URL")
@@ -201,7 +152,6 @@ def main() -> None:
         "instagram": {"followers": "0", "following": "0", "posts": "0"},
         "shorts": [],
         "reels": [],
-        "google": {"rating": None, "count": None, "url": GOOGLE_MAPS_URL, "reviews": []},
     }
     if FEEDS.exists():
         feeds.update(json.loads(FEEDS.read_text(encoding="utf-8")))
@@ -219,25 +169,29 @@ def main() -> None:
         log("youtube kept previous: " + str(error))
 
     try:
-        found, stats = latest_reels()
-        REELS_DIR.mkdir(parents=True, exist_ok=True)
-        reels = []
-        for item in found:
-            try:
-                save_thumbnail(item["id"], item["src"])
-            except Exception as error:
-                if not (REELS_DIR / f"{item['id']}.jpg").exists():
-                    log(f"instagram skip {item['id']}: {error}")
-                    continue
-                log(f"instagram kept existing thumbnail for {item['id']}")
-            reels.append(
-                {
-                    "id": item["id"],
-                    "alt": previous_alts.get(item["id"], "Atlanta Dhamaka Events reel"),
-                }
-            )
-        if not reels:
-            raise RuntimeError("no reels with thumbnails")
+        def fetch_instagram_bundle():
+            found, stats = latest_reels()
+            REELS_DIR.mkdir(parents=True, exist_ok=True)
+            reels = []
+            for item in found:
+                try:
+                    save_thumbnail(item["id"], item["src"])
+                except Exception as error:
+                    if not (REELS_DIR / f"{item['id']}.jpg").exists():
+                        log(f"instagram skip {item['id']}: {error}")
+                        continue
+                    log(f"instagram kept existing thumbnail for {item['id']}")
+                reels.append(
+                    {
+                        "id": item["id"],
+                        "alt": previous_alts.get(item["id"], "Atlanta Dhamaka Events reel"),
+                    }
+                )
+            if not reels:
+                raise RuntimeError("no reels with thumbnails")
+            return reels, stats
+
+        reels, stats = with_retries(fetch_instagram_bundle, "instagram")
         feeds["reels"] = reels
         if stats:
             feeds["instagram"] = stats
@@ -245,30 +199,12 @@ def main() -> None:
     except Exception as error:
         log("instagram kept previous: " + str(error))
 
-    try:
-        feeds["google"] = latest_google_reviews()
-        log(
-            "google "
-            + str(feeds["google"].get("rating"))
-            + "/"
-            + str(feeds["google"].get("count"))
-            + " reviews="
-            + str(len(feeds["google"].get("reviews") or []))
-        )
-    except Exception as error:
-        log("google kept previous: " + str(error))
-        feeds.setdefault("google", {})
-        feeds["google"].setdefault("url", GOOGLE_MAPS_URL)
-
+    feeds.pop("google", None)
     feeds["updated"] = datetime.now().astimezone().isoformat(timespec="seconds")
     FEEDS.parent.mkdir(parents=True, exist_ok=True)
     FEEDS.write_text(json.dumps(feeds, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     log("feeds saved")
-    print(
-        f"shorts={len(feeds.get('shorts', []))} "
-        f"reels={len(feeds.get('reels', []))} "
-        f"google={len((feeds.get('google') or {}).get('reviews') or [])}"
-    )
+    print(f"shorts={len(feeds.get('shorts', []))} reels={len(feeds.get('reels', []))}")
 
 
 if __name__ == "__main__":

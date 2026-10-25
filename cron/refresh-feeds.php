@@ -1,15 +1,14 @@
 <?php
 /**
- * Pulls latest YouTube Shorts, Instagram reels, and Google reviews into
- * data/feeds.json (plus reel thumbnails under images/instagram/reels/).
+ * Pulls latest YouTube Shorts + Instagram reels into data/feeds.json
+ * (plus reel thumbnails under images/instagram/reels/).
  *
  * cPanel Cron (every 3 hours):
  *   0 */3 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php
  *
  * YouTube: public Atom feed (no key).
- * Instagram: best-effort scrape (keeps previous if blocked).
- * Google reviews: Places API — copy cron/config.sample.php to config.php
- * and set google_places_api_key + google_place_id.
+ * Instagram: best-effort scrape with retries (keeps previous if blocked).
+ * Google reviews: shown on the site via Elfsight embed (no API keys).
  */
 
 declare(strict_types=1);
@@ -19,20 +18,10 @@ $dataDir = $root . "/data";
 $feedsFile = $dataDir . "/feeds.json";
 $reelsDir = $root . "/images/instagram/reels";
 $logFile = $dataDir . "/update.log";
-$configFile = __DIR__ . "/config.php";
 
 $ytFeed = "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH7zGHhmGlkoaEtG-ShNotfQ";
 $igUser = "atlanta_dhamaka_events";
 $igReelsUrl = "https://www.instagram.com/" . $igUser . "/reels/";
-$googleMapsUrl = "https://www.google.com/maps/place/Atlanta+Dhamaka+Events/@33.9428254,-84.24944,17z/data=!4m8!3m7!1s0x88f59b913f3a10d3:0x1b989d77c5ed5214!8m2!3d33.9428254!4d-84.24944!9m1!1b1!16s%2Fg%2F11ynwrn099";
-
-$config = [];
-if (is_file($configFile)) {
-  $loaded = require $configFile;
-  if (is_array($loaded)) {
-    $config = $loaded;
-  }
-}
 
 if (!is_dir($dataDir) && !mkdir($dataDir, 0755, true)) {
   fwrite(STDERR, "Cannot create data/\n");
@@ -92,12 +81,6 @@ function load_feeds(string $path): array
     "instagram" => ["followers" => "0", "following" => "0", "posts" => "0"],
     "shorts" => [],
     "reels" => [],
-    "google" => [
-      "rating" => null,
-      "count" => null,
-      "url" => "",
-      "reviews" => [],
-    ],
   ];
   if (!is_file($path)) {
     return $defaults;
@@ -231,72 +214,21 @@ function save_thumbnail(string $reelsDir, string $reelId, string $src): void
   }
 }
 
-function fetch_google_reviews(array $config, string $fallbackUrl): array
+function with_retries(callable $fn, string $label, int $attempts = 10, int $delaySeconds = 3): mixed
 {
-  $apiKey = trim((string) ($config["google_places_api_key"] ?? ""));
-  $placeId = trim((string) ($config["google_place_id"] ?? ""));
-  if ($apiKey === "" || strpos($apiKey, "PASTE_") === 0) {
-    throw new RuntimeException("google_places_api_key missing in cron/config.php");
-  }
-  if ($placeId === "" || strpos($placeId, "PASTE_") === 0) {
-    throw new RuntimeException("google_place_id missing in cron/config.php");
-  }
-
-  $url = "https://maps.googleapis.com/maps/api/place/details/json?" . http_build_query([
-    "place_id" => $placeId,
-    "fields" => "name,rating,user_ratings_total,reviews,url",
-    "reviews_sort" => "newest",
-    "key" => $apiKey,
-  ]);
-  [$status, $body] = http_get($url);
-  if ($status !== 200) {
-    throw new RuntimeException("Places API HTTP " . $status);
-  }
-  $data = json_decode($body, true);
-  if (!is_array($data)) {
-    throw new RuntimeException("Places API returned invalid JSON");
-  }
-  if (($data["status"] ?? "") !== "OK") {
-    $msg = (string) ($data["status"] ?? "UNKNOWN");
-    if (!empty($data["error_message"])) {
-      $msg .= ": " . $data["error_message"];
+  $last = null;
+  for ($i = 1; $i <= $attempts; $i++) {
+    try {
+      return $fn();
+    } catch (Throwable $e) {
+      $last = $e;
+      log_line($label . " attempt " . $i . "/" . $attempts . " failed: " . $e->getMessage());
+      if ($i < $attempts) {
+        sleep($delaySeconds);
+      }
     }
-    throw new RuntimeException("Places API " . $msg);
   }
-
-  $result = $data["result"] ?? [];
-  $reviews = [];
-  foreach (($result["reviews"] ?? []) as $item) {
-    $author = trim((string) ($item["author_name"] ?? ""));
-    $text = trim((string) ($item["text"] ?? ""));
-    if ($author === "" || $text === "") {
-      continue;
-    }
-    $rating = (int) round((float) ($item["rating"] ?? 5));
-    if ($rating < 1) {
-      $rating = 1;
-    }
-    if ($rating > 5) {
-      $rating = 5;
-    }
-    $reviews[] = [
-      "author" => $author,
-      "text" => $text,
-      "rating" => $rating,
-      "time" => (string) ($item["relative_time_description"] ?? ""),
-      "photo" => (string) ($item["profile_photo_url"] ?? ""),
-    ];
-  }
-  if (count($reviews) < 1) {
-    throw new RuntimeException("Places API returned 0 reviews");
-  }
-
-  return [
-    "rating" => isset($result["rating"]) ? round((float) $result["rating"], 1) : null,
-    "count" => isset($result["user_ratings_total"]) ? (int) $result["user_ratings_total"] : count($reviews),
-    "url" => (string) ($result["url"] ?? $fallbackUrl),
-    "reviews" => $reviews,
-  ];
+  throw $last instanceof Throwable ? $last : new RuntimeException($label . " failed");
 }
 
 $feeds = load_feeds($feedsFile);
@@ -315,55 +247,47 @@ try {
 }
 
 try {
-  $ig = fetch_instagram($igReelsUrl, $igUser);
-  $reels = [];
-  foreach ($ig["reels"] as $item) {
-    $id = $item["id"];
-    if (!preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
-      continue;
-    }
-    try {
-      save_thumbnail($reelsDir, $id, $item["src"]);
-    } catch (Throwable $e) {
-      if (!is_file($reelsDir . "/" . $id . ".jpg")) {
-        log_line("instagram skip " . $id . ": " . $e->getMessage());
+  $igResult = with_retries(function () use ($igReelsUrl, $igUser, $reelsDir, $previousAlts) {
+    $ig = fetch_instagram($igReelsUrl, $igUser);
+    $reels = [];
+    foreach ($ig["reels"] as $item) {
+      $id = $item["id"];
+      if (!preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
         continue;
       }
-      log_line("instagram kept existing thumbnail for " . $id);
+      try {
+        save_thumbnail($reelsDir, $id, $item["src"]);
+      } catch (Throwable $e) {
+        if (!is_file($reelsDir . "/" . $id . ".jpg")) {
+          log_line("instagram skip " . $id . ": " . $e->getMessage());
+          continue;
+        }
+        log_line("instagram kept existing thumbnail for " . $id);
+      }
+      $reels[] = [
+        "id" => $id,
+        "alt" => $previousAlts[$id] ?? "Atlanta Dhamaka Events reel",
+      ];
     }
-    $reels[] = [
-      "id" => $id,
-      "alt" => $previousAlts[$id] ?? "Atlanta Dhamaka Events reel",
+    if (count($reels) < 1) {
+      throw new RuntimeException("no reels with thumbnails");
+    }
+    return [
+      "reels" => $reels,
+      "instagram" => $ig["instagram"] ?? null,
     ];
+  }, "instagram");
+  $feeds["reels"] = $igResult["reels"];
+  if (!empty($igResult["instagram"])) {
+    $feeds["instagram"] = $igResult["instagram"];
   }
-  if (count($reels) < 1) {
-    throw new RuntimeException("no reels with thumbnails");
-  }
-  $feeds["reels"] = $reels;
-  if (!empty($ig["instagram"])) {
-    $feeds["instagram"] = $ig["instagram"];
-  }
-  log_line("instagram " . implode(", ", array_column($reels, "id")));
+  log_line("instagram " . implode(", ", array_column($feeds["reels"], "id")));
 } catch (Throwable $e) {
   log_line("instagram kept previous: " . $e->getMessage());
 }
 
-try {
-  $feeds["google"] = fetch_google_reviews($config, $googleMapsUrl);
-  log_line(
-    "google " .
-    ($feeds["google"]["rating"] ?? "?") . "/" .
-    ($feeds["google"]["count"] ?? "?") . " reviews=" .
-    count($feeds["google"]["reviews"])
-  );
-} catch (Throwable $e) {
-  log_line("google kept previous: " . $e->getMessage());
-  if (empty($feeds["google"]["url"])) {
-    $feeds["google"]["url"] = $googleMapsUrl;
-  }
-}
-
 $feeds["updated"] = date("c");
+unset($feeds["google"]);
 $json = json_encode($feeds, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 if ($json === false || file_put_contents($feedsFile, $json . "\n") === false) {
   fwrite(STDERR, "Could not write data/feeds.json\n");

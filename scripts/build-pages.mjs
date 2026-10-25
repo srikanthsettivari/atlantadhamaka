@@ -12,11 +12,11 @@ const services = [
     id: "service-planning",
     file: "planning.html",
     name: "Full Event Planning &amp; Coordination",
-    blurb: "Comprehensive planning support from concept to execution, ensuring your celebration is seamless and stress-free.",
-    lede: "Comprehensive planning support from concept to execution, ensuring your celebration is seamless and stress-free.",
+    blurb: "A single plan for the weekend—vendors, timing, and on-site cues held in one place.",
+    lede: "From the first vendor call to the last thank-you dance, one team keeps your Atlanta celebration on track.",
     description: "Full Indian wedding and event planning in Atlanta and Cumming, GA—vendor coordination, run of show, and on-site management.",
     article: `
-      <p>Comprehensive planning support from concept to execution, ensuring your celebration is seamless and stress-free. We manage all details, from vendor coordination to on-site management, letting you enjoy your event to the fullest! Each element reflects your vision, creating unforgettable experiences for you and your guests.</p>
+      <p>Indian weddings and big family celebrations move fast. Atlanta Dhamaka holds the plan so you are not the one chasing vendors between Haldi, ceremony, and reception. We coordinate the pieces, keep the timeline honest, and stay on site until the last cue lands.</p>
       <h2>What this covers</h2>
       <ul class="check-list">
         <li>Planning from the concept through the day itself</li>
@@ -50,12 +50,12 @@ const services = [
     id: "service-dj",
     file: "dj.html",
     name: "DJ Services",
-    blurb: "Bring the dance floor to life with our high-energy DJ services.",
-    lede: "Bring the dance floor to life with our high-energy DJ services.",
+    blurb: "Bollywood, Tollywood, and the songs your crowd actually knows—timed to the program.",
+    lede: "A wedding DJ in Atlanta who reads the room: soft through dinner, full floor when the family is ready.",
     description: "Wedding DJ in Atlanta for Indian events—Bollywood, Tollywood, regional Indian, and EDM for Haldi, Sangeet, and receptions.",
     article: `
-      <p>Bring the dance floor to life with our high-energy DJ services. Our experienced DJs mix Bollywood, Tollywood, regional Indian, and EDM tracks tailored to your crowd, ensuring everyone has a great time. With a complete professional setup, we create a vibrant atmosphere that keeps the party going!</p>
-      <p>The DJ also keeps the timing of the celebration: processional music, dinner at a volume people can talk over, and a dance floor when the program opens up.</p>
+      <p>The right playlist is not a dump of hits—it is a timeline. Atlanta Dhamaka DJs mix Bollywood, Tollywood, regional Indian, and EDM around your must-plays, your do-not-plays, and the cues the emcee and dancers need.</p>
+      <p>Ceremony and dinner stay conversational. When the floor opens, the energy rises with the family already in the room—not against them.</p>
       <h2>What the set includes</h2>
       <ul class="check-list">
         <li>Bollywood, Tollywood, regional Indian, and EDM</li>
@@ -72,12 +72,12 @@ const services = [
     id: "service-photo",
     file: "photo-videography.html",
     name: "Photography &amp; Video",
-    blurb: "Capture every precious moment with our professional photography and videography services.",
-    lede: "Capture every precious moment with our professional photography and videography services.",
-    description: "Atlanta Dhamaka photography and video for ceremonies, performances, and guests.",
+    blurb: "Portraits, candid joy, and a highlight film that follows the people—not only the decor.",
+    lede: "Photography and film for Indian weddings in Atlanta that stay with the family from vows to dance floor.",
+    description: "Atlanta Dhamaka photography and video for Indian weddings, ceremonies, performances, and guests in Atlanta, GA.",
     article: `
-      <p>Capture every precious moment with our professional photography and videography services. We document ceremonies, performances, and the joy of your guests, providing high-quality content perfect for sharing and keeping long-term memories.</p>
-      <p>Coverage follows the people who matter, not only the centerpieces: the ceremony, family portraits, speeches, and the party that follows.</p>
+      <p>Decor is beautiful for a night. Photos are what your family keeps. Atlanta Dhamaka covers the ceremony, the quiet portraits, the speeches, and the party—with a shot list built from the moments you name before the day starts.</p>
+      <p>We work around backdrops and booths so aisles stay clear and the Photo 360 station does not steal the main coverage.</p>
       <h2>What we cover</h2>
       <ul class="check-list">
         <li>Ceremony and reception photography</li>
@@ -579,12 +579,9 @@ function instagramBand() {
 function googleBand() {
   return `<div class="google-band">
         <p class="kicker">Google reviews</p>
-        <div class="g-carousel" data-google-carousel>
-          <button type="button" class="g-arrow g-prev" aria-label="Previous review">‹</button>
-          <div class="g-track" aria-live="polite"></div>
-          <button type="button" class="g-arrow g-next" aria-label="Next review">›</button>
-        </div>
+        <div class="live-feed"><div class="elfsight-app-039b7f2b-401b-4dc1-8c8b-9666ddb811aa" data-elfsight-app-lazy></div></div>
         <p class="g-source"><a href="${googleReviews}" target="_blank" rel="noopener noreferrer">Open the Google listing</a></p>
+        <script src="https://elfsightcdn.com/platform.js" async></script>
       </div>`;
 }
 
@@ -655,9 +652,28 @@ function videoNodes() {
   }));
 }
 
-function shell({ base, title, description, page, path: pagePath, body, index = true, extra = [] }) {
+function resolveOgImage(page, imagePath) {
+  if (imagePath) return imagePath.startsWith("http") ? imagePath : siteUrl + imagePath;
+  const byPage = {
+    home: "/images/og/home.jpg",
+    social: "/images/og/social.jpg",
+    reviews: "/images/og/reviews.jpg",
+    contact: "/images/og/contact.jpg",
+    gallery: "/images/og/gallery.jpg",
+    services: "/images/og/services.jpg",
+    events: "/images/og/wedding.jpg",
+    sitemap: "/images/og/home.jpg",
+    "event-wedding": "/images/og/wedding.jpg",
+    "event-graduation": "/images/og/graduation.jpg",
+    "event-birthdays": "/images/og/birthdays.jpg",
+    "event-anniversary": "/images/og/anniversary.jpg"
+  };
+  return siteUrl + (byPage[page] || "/images/og/home.jpg");
+}
+
+function shell({ base, title, description, page, path: pagePath, body, index = true, extra = [], imagePath = "" }) {
   const url = pageUrl(pagePath);
-  const image = siteUrl + "/images/og.jpg";
+  const image = resolveOgImage(page, imagePath);
   const logo = siteUrl + "/images/instagram/avatar.jpg";
   const business = {
     "@type": "EventPlanner",
@@ -756,8 +772,9 @@ function shell({ base, title, description, page, path: pagePath, body, index = t
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="${base}css/styles.css?v=cwv1" as="style">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${base}css/styles.css?v=contactsize">
+  <link rel="stylesheet" href="${base}css/styles.css?v=cwv1">
 </head>
 <body data-page="${page}">
   <header id="site-header" class="site-header"></header>
@@ -824,16 +841,16 @@ function write(rel, html, options = {}) {
 
 const photoPosition = (photo) => photo.position ? ` style="object-position:${photo.position}"` : "";
 
-const serviceCards = (prefix, imagePrefix) => services.map((service) => `<a class="card card-photo" href="${prefix}${service.file}">
-        <img src="${imagePrefix}${service.folder}/${service.photos[0].file}" alt="${service.photos[0].alt}"${photoPosition(service.photos[0])}>
+const serviceCards = (prefix, imagePrefix) => services.map((service, index) => `<a class="card card-photo" href="${prefix}${service.file}">
+        <img src="${imagePrefix}${service.folder}/${service.photos[0].file}" alt="${service.photos[0].alt}"${photoPosition(service.photos[0])} width="640" height="400" loading="${index < 3 ? "eager" : "lazy"}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ""}>
         <span>Service</span>
         <h3>${service.name}</h3>
         <p>${service.blurb}</p>
         <em>See details</em>
       </a>`).join("\n");
 
-const eventCards = (prefix, imagePrefix) => events.map((event) => `<a class="card card-photo" href="${prefix}${event.file}">
-        <img src="${imagePrefix}${event.folder}/${event.photos[0].file}" alt="${event.photos[0].alt}">
+const eventCards = (prefix, imagePrefix) => events.map((event, index) => `<a class="card card-photo" href="${prefix}${event.file}">
+        <img src="${imagePrefix}${event.folder}/${event.photos[0].file}" alt="${event.photos[0].alt}" width="640" height="400" loading="${index < 2 ? "eager" : "lazy"}" decoding="async">
         <span>Event</span>
         <h3>${event.name}</h3>
         <p>${event.blurb}</p>
@@ -869,7 +886,7 @@ write("index.html", shell({
         <div class="monogram" aria-hidden="true"><span class="a">A</span><span class="d">D</span></div>
         <p class="kicker">Indian Wedding Planner &amp; Event Management</p>
         <h1>ATLANTA DHAMAKA</h1>
-        <p class="lede">Indian weddings, Haldi, Sangeet, graduations, birthdays, and anniversaries in Atlanta—planned as one celebration with DJ, hosting, decor, photo, and more.</p>
+        <p class="lede">From the first Haldi song to the last dance in Atlanta—Sunitha and Shankar build one clear plan for music, hosting, decor, and the moments your family will remember.</p>
         <div class="actions">
           <a class="btn btn-gold" href="contact.html">Plan an event</a>
           <a class="btn btn-ghost" href="services/index.html">View services</a>
@@ -880,9 +897,9 @@ write("index.html", shell({
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">What we do</p>
-          <h2>EVENT PLANNING SERVICES IN ATLANTA</h2>
+          <h2>EVERYTHING THE DAY NEEDS</h2>
           <div class="rule"></div>
-          <p>Full planning, DJ, MC, cultural programs, photography, backdrops, decor, catering, dance, event hall, guest stays, and Photo 360 for Indian weddings and celebrations.</p>
+          <p>Not a pile of separate vendors—one Atlanta team that lines up the room, the host, the playlist, the photos, and the food so the celebration feels continuous.</p>
         </div>
         <div class="panel checks">${checkColumns}</div>
         <div class="card-grid" style="margin-top:18px">
@@ -910,9 +927,9 @@ write("index.html", shell({
           <div class="rule"></div>
         </div>
         <div class="steps">
-          <article class="step"><strong>01 — Tell us the day</strong><p>Call with the occasion, a date, and about how many guests you expect.</p></article>
-          <article class="step"><strong>02 — Pick the services</strong><p>Full planning, DJ, hosting, a cultural program, photo, backdrops, or any of the other services.</p></article>
-          <article class="step"><strong>03 — We run the event</strong><p>One plan covers the room, the program, and the vendors you asked us to bring.</p></article>
+          <article class="step"><strong>01 — Share the celebration</strong><p>Tell us the occasion, the date, and who the day is for—wedding, Haldi, graduation, or a milestone birthday.</p></article>
+          <article class="step"><strong>02 — Shape the experience</strong><p>We map music, hosting, decor, and photos around your family traditions and the guest list you actually have.</p></article>
+          <article class="step"><strong>03 — We hold the floor</strong><p>On the day, Atlanta Dhamaka keeps cues tight so entrances, speeches, and dances land when they should.</p></article>
         </div>
       </div>
     </section>
@@ -922,7 +939,7 @@ write("index.html", shell({
           <p class="kicker">Testimonials</p>
           <h2>WHAT FAMILIES SAY</h2>
           <div class="rule"></div>
-          <p>Five-star notes from families who booked Atlanta Dhamaka. The full set is on the reviews page.</p>
+          <p>Real notes from Atlanta families after Haldi nights, wedding weekends, and birthday celebrations with Atlanta Dhamaka.</p>
         </div>
         <div class="review-grid">
           ${reviewCards(testimonials.slice(0, 3))}
@@ -1125,6 +1142,7 @@ for (const service of services) {
       : `${service.description} Serving Cumming and Atlanta, GA.`,
     page: service.id,
     path: "/services/" + service.file,
+    imagePath: `/images/${service.folder}/${service.photos[0].file}`,
     extra: [serviceNode(service.name, service.description, "/services/" + service.file)],
     body: `
     <section class="page-hero">
@@ -1148,7 +1166,7 @@ for (const service of services) {
         </div>
         <div class="gallery">
           ${service.photos.map((photo) => `<figure>
-            <img src="../images/${service.folder}/${photo.file}" alt="${photo.alt}"${photoPosition(photo)}>
+            <img src="../images/${service.folder}/${photo.file}" alt="${photo.alt}"${photoPosition(photo)} width="900" height="600" loading="lazy" decoding="async">
             <figcaption>${photo.caption}</figcaption>
           </figure>`).join("")}
         </div>
@@ -1176,6 +1194,7 @@ for (const event of events) {
     description: event.description,
     page: event.id,
     path: "/events/" + event.file,
+    imagePath: `/images/${event.folder}/${event.photos[0].file}`,
     extra: [serviceNode(event.name + " event planning", event.description, "/events/" + event.file)],
     body: `
     <section class="page-hero">
@@ -1199,7 +1218,7 @@ for (const event of events) {
         </div>
         <div class="gallery">
           ${event.photos.map((photo) => `<figure>
-            <img src="../images/${event.folder}/${photo.file}" alt="${photo.alt}">
+            <img src="../images/${event.folder}/${photo.file}" alt="${photo.alt}" width="900" height="600" loading="lazy" decoding="async">
             <figcaption>${photo.caption}</figcaption>
           </figure>`).join("")}
         </div>
