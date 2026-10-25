@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 
-const root = path.resolve("c:/atlantadhamaka");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const phoneDisplay = "+1 943-238-5942";
 const phoneTel = "+19432385942";
 const email = "atlantadhamaka@gmail.com";
@@ -13,7 +14,7 @@ const services = [
     name: "Full Event Planning &amp; Coordination",
     blurb: "Comprehensive planning support from concept to execution, ensuring your celebration is seamless and stress-free.",
     lede: "Comprehensive planning support from concept to execution, ensuring your celebration is seamless and stress-free.",
-    description: "Full event planning and coordination in Atlanta, from vendor coordination to on-site management.",
+    description: "Full Indian wedding and event planning in Atlanta and Cumming, GA—vendor coordination, run of show, and on-site management.",
     article: `
       <p>Comprehensive planning support from concept to execution, ensuring your celebration is seamless and stress-free. We manage all details, from vendor coordination to on-site management, letting you enjoy your event to the fullest! Each element reflects your vision, creating unforgettable experiences for you and your guests.</p>
       <h2>What this covers</h2>
@@ -51,7 +52,7 @@ const services = [
     name: "DJ Services",
     blurb: "Bring the dance floor to life with our high-energy DJ services.",
     lede: "Bring the dance floor to life with our high-energy DJ services.",
-    description: "Atlanta Dhamaka DJ services mixing Bollywood, Tollywood, regional Indian, and EDM for private events.",
+    description: "Wedding DJ in Atlanta for Indian events—Bollywood, Tollywood, regional Indian, and EDM for Haldi, Sangeet, and receptions.",
     article: `
       <p>Bring the dance floor to life with our high-energy DJ services. Our experienced DJs mix Bollywood, Tollywood, regional Indian, and EDM tracks tailored to your crowd, ensuring everyone has a great time. With a complete professional setup, we create a vibrant atmosphere that keeps the party going!</p>
       <p>The DJ also keeps the timing of the celebration: processional music, dinner at a volume people can talk over, and a dance floor when the program opens up.</p>
@@ -380,8 +381,8 @@ const events = [
     action: "Plan a wedding",
     name: "Wedding",
     blurb: "Ceremony, portraits, dinner, and dancing handled as one wedding day.",
-    lede: "One team for the ceremony, the meal, the dances, and the party that follows.",
-    description: "Atlanta Dhamaka wedding event management, from decor and music to photo, food, and the hall.",
+    lede: "Indian wedding planning in Atlanta—ceremony, Haldi, Sangeet, dinner, and dancing as one complete day.",
+    description: "Indian wedding planner in Atlanta for ceremony, Haldi, Sangeet, and reception—decor, DJ, photo, catering, and hall with Atlanta Dhamaka.",
     article: `
       <p>A wedding day has more moving parts than a single vendor can see. Atlanta Dhamaka runs the pieces you want as one plan: the room, the host, the music, the food, the photos, and the dances.</p>
       <h2>How we plan a wedding</h2>
@@ -544,8 +545,6 @@ function shortsBand() {
       <p class="g-source"><a href="${youtubeShorts}" target="_blank" rel="noopener noreferrer">Watch all Shorts</a></p>`;
 }
 
-const elfsightScript = `<script src="https://apps.elfsight.com/p/platform.js" defer></script>`;
-
 const instagramProfile = "https://www.instagram.com/atlanta_dhamaka_events/";
 const instagramReels = "https://www.instagram.com/atlanta_dhamaka_events/reels/";
 const reels = feeds.reels;
@@ -580,9 +579,12 @@ function instagramBand() {
 function googleBand() {
   return `<div class="google-band">
         <p class="kicker">Google reviews</p>
-        <div class="live-feed"><div class="elfsight-app-039b7f2b-401b-4dc1-8c8b-9666ddb811aa"></div></div>
+        <div class="g-carousel" data-google-carousel>
+          <button type="button" class="g-arrow g-prev" aria-label="Previous review">‹</button>
+          <div class="g-track" aria-live="polite"></div>
+          <button type="button" class="g-arrow g-next" aria-label="Next review">›</button>
+        </div>
         <p class="g-source"><a href="${googleReviews}" target="_blank" rel="noopener noreferrer">Open the Google listing</a></p>
-        ${elfsightScript}
       </div>`;
 }
 
@@ -679,8 +681,9 @@ function shell({ base, title, description, page, path: pagePath, body, index = t
       latitude: 33.9428254,
       longitude: -84.24944
     },
+    description: "Indian wedding planner and event management in Cumming and Atlanta, Georgia—weddings, Haldi, Sangeet, graduations, birthdays, and anniversaries.",
     hasMap: googleReviews,
-    areaServed: ["Atlanta", "Cumming"],
+    areaServed: ["Atlanta", "Cumming", "Georgia"],
     sameAs: [
       "https://www.instagram.com/atlanta_dhamaka_events/",
       "https://www.youtube.com/@AtlantaDhamaka",
@@ -741,7 +744,7 @@ function shell({ base, title, description, page, path: pagePath, body, index = t
   <meta property="og:image" content="${image}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Atlanta Dhamaka Event Management in Cumming, Georgia">
+  <meta property="og:image:alt" content="Atlanta Dhamaka Indian wedding planner and event management in Cumming, Atlanta GA">
   <meta property="og:locale" content="en_US">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="${siteUrl}/sitemap.xml">
   <meta name="twitter:card" content="summary_large_image">
@@ -796,7 +799,14 @@ const sitemapEntries = [];
 
 function sitemapPriority(loc) {
   if (loc === "/") return "1.0";
-  if (loc === "/contact.html" || loc === "/reviews.html" || loc === "/social.html") return "0.8";
+  if (
+    loc === "/contact.html" ||
+    loc === "/reviews.html" ||
+    loc === "/social.html" ||
+    loc === "/gallery.html"
+  ) {
+    return "0.8";
+  }
   if (loc === "/services/index.html" || loc === "/events/index.html") return "0.8";
   if (loc === "/sitemap.html") return "0.3";
   return "0.6";
@@ -841,8 +851,8 @@ const checkColumns = [
 
 write("index.html", shell({
   base: "",
-  title: "Atlanta Dhamaka | Event Planning in Atlanta",
-  description: "Atlanta Dhamaka plans weddings and events in Cumming and Atlanta. Planning, DJ, hosting, cultural programs, photo, and backdrops. Call ${phoneDisplay}.",
+  title: "Indian Wedding Planner & Event Management in Atlanta | Atlanta Dhamaka",
+  description: `Atlanta Dhamaka is an Indian wedding planner and event management team in Cumming & Atlanta, GA. Weddings, Haldi, Sangeet, graduations, birthdays & more. Call ${phoneDisplay}.`,
   page: "home",
   path: "/",
   body: `
@@ -857,9 +867,9 @@ write("index.html", shell({
           </text>
         </svg>
         <div class="monogram" aria-hidden="true"><span class="a">A</span><span class="d">D</span></div>
-        <p class="kicker">Event Management</p>
+        <p class="kicker">Indian Wedding Planner &amp; Event Management</p>
         <h1>ATLANTA DHAMAKA</h1>
-        <p class="lede">Weddings, graduations, birthdays, and anniversaries, produced as one event. Planning, music, hosting, cultural programs, photo, backdrops, food, and guest stays.</p>
+        <p class="lede">Indian weddings, Haldi, Sangeet, graduations, birthdays, and anniversaries in Atlanta—planned as one celebration with DJ, hosting, decor, photo, and more.</p>
         <div class="actions">
           <a class="btn btn-gold" href="contact.html">Plan an event</a>
           <a class="btn btn-ghost" href="services/index.html">View services</a>
@@ -870,9 +880,9 @@ write("index.html", shell({
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">What we do</p>
-          <h2>OUR EVENT PLANNING SERVICES</h2>
+          <h2>EVENT PLANNING SERVICES IN ATLANTA</h2>
           <div class="rule"></div>
-          <p>The six services published for Atlanta Dhamaka, plus decor, catering, dance, the hall, guest stays, and Photo 360. Every item has its own page.</p>
+          <p>Full planning, DJ, MC, cultural programs, photography, backdrops, decor, catering, dance, event hall, guest stays, and Photo 360 for Indian weddings and celebrations.</p>
         </div>
         <div class="panel checks">${checkColumns}</div>
         <div class="card-grid" style="margin-top:18px">
@@ -935,8 +945,8 @@ write("index.html", shell({
 
 write("social.html", shell({
   base: "",
-  title: "Social Media | Atlanta Dhamaka Events",
-  description: "Instagram reels from @atlanta_dhamaka_events and YouTube Shorts from Atlanta Dhamaka Events in Atlanta.",
+  title: "Instagram Reels & YouTube Shorts | Atlanta Dhamaka Events",
+  description: "Watch Atlanta Dhamaka Indian wedding and event reels on Instagram and YouTube Shorts—Haldi, Sangeet, receptions, and celebrations in Atlanta, GA.",
   page: "social",
   path: "/social.html",
   extra: videoNodes(),
@@ -944,9 +954,9 @@ write("social.html", shell({
     <section class="page-hero">
       <div class="wrap">
         <p class="crumbs"><a href="index.html">Home</a> · Social Media</p>
-        <p class="kicker">Social</p>
+        <p class="kicker">Follow the celebrations</p>
         <h1>SOCIAL MEDIA</h1>
-        <p class="lede">Reels from @atlanta_dhamaka_events and Shorts from the Atlanta Dhamaka channel.</p>
+        <p class="lede">Indian wedding and event reels from @atlanta_dhamaka_events, plus YouTube Shorts from Atlanta Dhamaka.</p>
       </div>
     </section>
     <section class="section" id="instagram" style="padding-top:0">
@@ -965,7 +975,7 @@ write("social.html", shell({
           <p class="kicker">YouTube</p>
           <h2>SHORTS</h2>
           <div class="rule"></div>
-          <p>The latest eight Shorts. This row refreshes each night, and the player follows the channel.</p>
+          <p>The latest Shorts from the Atlanta Dhamaka channel.</p>
         </div>
         ${shortsBand()}
       </div>
@@ -974,17 +984,17 @@ write("social.html", shell({
 
 write("reviews.html", shell({
   base: "",
-  title: "Reviews | Atlanta Dhamaka Events",
-  description: "Five-star reviews for Atlanta Dhamaka Events in Atlanta, including Google reviews and notes from weddings, haldi, and birthdays.",
+  title: "5-Star Indian Wedding Planner Reviews in Atlanta | Atlanta Dhamaka",
+  description: "Read 5-star Google and Sulekha reviews for Atlanta Dhamaka—Indian wedding planner and event management in Cumming and Atlanta, GA.",
   page: "reviews",
   path: "/reviews.html",
   body: `
     <section class="page-hero">
       <div class="wrap">
         <p class="crumbs"><a href="index.html">Home</a> · Reviews</p>
-        <p class="kicker">Testimonials</p>
+        <p class="kicker">Client testimonials</p>
         <h1>REVIEWS</h1>
-        <p class="lede">Families wrote these notes on Sulekha after weddings, a sangeet and haldi, and a birthday. Each one is a 5-star review.</p>
+        <p class="lede">5-star reviews from Atlanta families after Indian weddings, Haldi, Sangeet, and birthday celebrations.</p>
       </div>
     </section>
     <section class="section" style="padding-top:0">
@@ -999,17 +1009,17 @@ write("reviews.html", shell({
 
 write("contact.html", shell({
   base: "",
-  title: "Contact Atlanta Dhamaka | Cumming, GA",
-  description: "Call Atlanta Dhamaka at ${phoneDisplay} or email ${email}. 1880 Cherokee Creek Trl, Cumming GA 30041.",
+  title: "Contact Indian Wedding Planner in Cumming, GA | Atlanta Dhamaka",
+  description: `Book Atlanta Dhamaka for Indian weddings and events in Cumming & Atlanta. Call ${phoneDisplay} or email ${email}. 1880 Cherokee Creek Trl, Cumming GA 30041.`,
   page: "contact",
   path: "/contact.html",
   body: `
     <section class="page-hero">
       <div class="wrap">
         <p class="crumbs"><a href="index.html">Home</a> · Contact</p>
-        <p class="kicker">Please contact us at</p>
+        <p class="kicker">Book your celebration</p>
         <h1>CONTACT</h1>
-        <p class="lede">Call Atlanta Dhamaka and tell us the occasion. If it helps, write the details below first so they are ready when we pick up.</p>
+        <p class="lede">Call Atlanta Dhamaka in Cumming, GA to plan an Indian wedding, Haldi, Sangeet, graduation, or birthday. Share your details below so they are ready when we pick up.</p>
       </div>
     </section>
     <div class="wrap contact-grid">
@@ -1063,17 +1073,17 @@ write("contact.html", shell({
 
 write("services/index.html", shell({
   base: "../",
-  title: "Event Services in Atlanta | Atlanta Dhamaka",
-  description: "Full event planning, DJ, MC and host, cultural programs, photography, backdrops, and more from Atlanta Dhamaka.",
+  title: "Event Planning Services in Atlanta | DJ, Decor, Photo & More",
+  description: "Indian wedding and event services in Atlanta: full planning, DJ, MC, cultural programs, photography, decor, catering, dance, event hall, and Photo 360.",
   page: "services",
   path: "/services/index.html",
   body: `
     <section class="page-hero">
       <div class="wrap">
         <p class="crumbs"><a href="../index.html">Home</a> · Services</p>
-        <p class="kicker">Event Management Services</p>
+        <p class="kicker">Event management in Atlanta &amp; Cumming</p>
         <h1>SERVICES</h1>
-        <p class="lede">Planning, DJ, hosting, cultural programs, photography, and backdrops, plus decor, catering, dance, the hall, guest stays, and Photo 360.</p>
+        <p class="lede">Everything for Indian weddings and celebrations—planning, DJ, hosting, cultural programs, photography, backdrops, decor, catering, dance, hall, guest stays, and Photo 360.</p>
       </div>
     </section>
     <section class="section" style="padding-top:0">
@@ -1085,17 +1095,17 @@ write("services/index.html", shell({
 
 write("events/index.html", shell({
   base: "../",
-  title: "Weddings and Celebrations in Atlanta | Atlanta Dhamaka",
-  description: "Atlanta Dhamaka plans weddings, graduations, birthdays, and anniversaries in Atlanta.",
+  title: "Indian Weddings, Graduations & Parties in Atlanta | Atlanta Dhamaka",
+  description: "Plan Indian weddings, Haldi, Sangeet, graduations, birthdays, and anniversaries with Atlanta Dhamaka in Cumming and Atlanta, GA.",
   page: "events",
   path: "/events/index.html",
   body: `
     <section class="page-hero">
       <div class="wrap">
         <p class="crumbs"><a href="../index.html">Home</a> · Events</p>
-        <p class="kicker">For all kinds of events</p>
+        <p class="kicker">Celebrations we plan</p>
         <h1>EVENTS</h1>
-        <p class="lede">Wedding, graduation, birthday, or anniversary. Open a page to see how the day is planned.</p>
+        <p class="lede">Indian weddings, graduations, birthdays, and anniversaries in Atlanta—each planned as one complete celebration.</p>
       </div>
     </section>
     <section class="section" style="padding-top:0">
@@ -1109,8 +1119,10 @@ for (const service of services) {
   const eventLinks = events.map((event) => `<a href="../events/${event.file}">${event.name}</a>`).join("");
   write("services/" + service.file, shell({
     base: "../",
-    title: `${service.name} in Atlanta | Atlanta Dhamaka`,
-    description: service.description,
+    title: `${service.name.replace(/&amp;/g, "&")} in Atlanta, GA | Atlanta Dhamaka`,
+    description: service.description.includes("Atlanta")
+      ? service.description
+      : `${service.description} Serving Cumming and Atlanta, GA.`,
     page: service.id,
     path: "/services/" + service.file,
     extra: [serviceNode(service.name, service.description, "/services/" + service.file)],
@@ -1158,7 +1170,9 @@ for (const service of services) {
 for (const event of events) {
   write("events/" + event.file, shell({
     base: "../",
-    title: `${event.name} Event Planning in Atlanta | Atlanta Dhamaka`,
+    title: event.name === "Wedding"
+      ? "Indian Wedding Planner in Atlanta | Atlanta Dhamaka"
+      : `${event.name} Party Planner in Atlanta, GA | Atlanta Dhamaka`,
     description: event.description,
     page: event.id,
     path: "/events/" + event.file,
@@ -1229,7 +1243,7 @@ write("404.html", shell({
 write("sitemap.html", shell({
   base: "",
   title: "Sitemap | Atlanta Dhamaka",
-  description: "Every page on the Atlanta Dhamaka site: services, events, social media, reviews, and contact.",
+  description: "Sitemap for Atlanta Dhamaka—Indian wedding planner and event management pages for services, events, gallery, reviews, and contact in Atlanta, GA.",
   page: "sitemap",
   path: "/sitemap.html",
   body: `
@@ -1238,7 +1252,7 @@ write("sitemap.html", shell({
         <p class="crumbs"><a href="index.html">Home</a> · Sitemap</p>
         <p class="kicker">Atlanta Dhamaka</p>
         <h1>SITEMAP</h1>
-        <p class="lede">Every page on this site, plus the Instagram and YouTube accounts.</p>
+        <p class="lede">All Atlanta Dhamaka pages—Indian wedding services, events, gallery, reviews, and contact—plus Instagram and YouTube.</p>
       </div>
     </section>
     <section class="section" style="padding-top:0">
@@ -1247,9 +1261,10 @@ write("sitemap.html", shell({
           <h2>PAGES</h2>
           <a href="index.html">Home</a>
           <a href="social.html">Social Media</a>
+          <a href="gallery.html">Gallery</a>
           <a href="reviews.html">Reviews</a>
           <a href="contact.html">Contact</a>
-          <a href="sitemap.xml">XML sitemap</a>
+          <a href="sitemap.xml">Sitemap file</a>
         </div>
         <div>
           <h2>SERVICES</h2>
@@ -1271,7 +1286,7 @@ write("sitemap.html", shell({
     </section>`
 }));
 
-const lastmod = "2026-09-27";
+const lastmod = "2026-10-25";
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapEntries.map((entry) => `  <url>

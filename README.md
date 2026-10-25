@@ -121,7 +121,11 @@ On the contact page, the plan form builds a summary (name, phone, occasion, date
 
 ### Social Media
 
-YouTube Shorts and Instagram reels refresh via HoboHost cron: `cron/refresh-feeds.php` writes `data/feeds.json` and reel thumbnails under `images/instagram/reels/`. The Social page loads that JSON in the browser. No Cloudflare account required.
+YouTube Shorts, Instagram reels, and Google reviews refresh via one HoboHost cron: `cron/refresh-feeds.php` writes `data/feeds.json` (and reel thumbnails under `images/instagram/reels/`). The Social and Reviews pages load that JSON in the browser.
+
+- YouTube: public Atom feed (no key)
+- Instagram: best-effort scrape (keeps previous if blocked)
+- Google reviews: Places API — copy `cron/config.sample.php` → `cron/config.php` and set `google_places_api_key` + `google_place_id`
 
 cPanel cron (every 3 hrs / 8×/day): `0 */3 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php`
 

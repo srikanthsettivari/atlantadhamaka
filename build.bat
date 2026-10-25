@@ -49,11 +49,13 @@ if exist "data" (
   echo Gallery:
   echo Add or remove photos in images/gallery ^(cPanel File Manager or FTP^).
   echo.
-  echo Social feeds ^(YouTube Shorts + Instagram reels^):
+  echo Feeds ^(YouTube Shorts + Instagram reels + Google reviews^):
   echo In cPanel Cron Jobs, run every 3 hours:
   echo   0 */3 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php
   echo Replace USER with your cPanel username. Confirm the php path in cPanel.
-  echo Run once manually after upload, then open social.html.
+  echo For Google reviews: copy cron/config.sample.php to cron/config.php and set
+  echo google_places_api_key + google_place_id ^(Places API^).
+  echo Run once manually after upload, then open social.html and reviews.html.
   echo YouTube usually updates reliably. Instagram may keep the previous set if Instagram blocks the host.
 ) > "%STAGE%\UPLOAD.txt"
 
