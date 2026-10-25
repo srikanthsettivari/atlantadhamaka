@@ -538,7 +538,7 @@ function shortsBand() {
       </a>`).join("");
   return `<div class="shorts-layout">
         <div class="shorts-player">
-          <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${youtubePlaylist}" title="Atlanta Dhamaka YouTube Shorts" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+          <iframe src="https://www.youtube.com/embed/videoseries?list=${youtubePlaylist}" title="Atlanta Dhamaka YouTube Shorts" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
         </div>
         <div class="shorts-row">${cards}</div>
       </div>
@@ -769,6 +769,7 @@ function shell({ base, title, description, page, path: pagePath, body, index = t
   <meta name="twitter:image" content="${image}">
   <script type="application/ld+json">${linkedData}</script>
   <meta name="theme-color" content="#070707">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
