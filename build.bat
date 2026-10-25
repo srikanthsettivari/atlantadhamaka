@@ -50,8 +50,8 @@ if exist "data" (
   echo Add or remove photos in images/gallery ^(cPanel File Manager or FTP^).
   echo.
   echo Social feeds ^(YouTube Shorts + Instagram reels^):
-  echo In cPanel Cron Jobs, run 6 times per day:
-  echo   0 */4 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php
+  echo In cPanel Cron Jobs, run every 3 hours:
+  echo   0 */3 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php
   echo Replace USER with your cPanel username. Confirm the php path in cPanel.
   echo Run once manually after upload, then open social.html.
   echo YouTube usually updates reliably. Instagram may keep the previous set if Instagram blocks the host.

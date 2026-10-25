@@ -123,7 +123,7 @@ On the contact page, the plan form builds a summary (name, phone, occasion, date
 
 YouTube Shorts and Instagram reels refresh via HoboHost cron: `cron/refresh-feeds.php` writes `data/feeds.json` and reel thumbnails under `images/instagram/reels/`. The Social page loads that JSON in the browser. No Cloudflare account required.
 
-cPanel cron (6×/day): `0 */4 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php`
+cPanel cron (every 3 hrs / 8×/day): `0 */3 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php`
 
 ### Gallery
 

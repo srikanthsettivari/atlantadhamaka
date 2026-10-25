@@ -233,7 +233,7 @@
             var id = encodeURIComponent(short.id);
             return (
               '<a class="short" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener noreferrer">' +
-              '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="' + escapeText(short.title) + '">' +
+              '<img src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" alt="' + escapeText(short.title) + '" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\'">' +
               "<span>" + escapeText(short.title) + "</span></a>"
             );
           }).join("");

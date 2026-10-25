@@ -3,8 +3,8 @@
  * Pulls latest YouTube Shorts + Instagram reels into data/feeds.json
  * and images/instagram/reels/ for the Social Media page.
  *
- * cPanel Cron (6 times per day):
- *   0 */4 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php
+ * cPanel Cron (every 3 hours):
+ *   0 */3 * * * /usr/local/bin/php /home/USER/public_html/cron/refresh-feeds.php
  *
  * No API keys. YouTube uses the public Atom feed. Instagram is best-effort
  * (if Instagram blocks the server, previous reels are kept).
