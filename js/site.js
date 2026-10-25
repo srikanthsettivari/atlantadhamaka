@@ -71,6 +71,7 @@
             '<div class="dropdown-panel">' + itemLinks(events) + "</div>" +
           "</div>" +
           '<a href="' + href("social.html") + '"' + current("social") + ">Social Media</a>" +
+          '<a href="' + href("gallery.html") + '"' + current("gallery") + ">Gallery</a>" +
           '<a href="' + href("reviews.html") + '"' + current("reviews") + ">Reviews</a>" +
           '<a href="' + href("contact.html") + '"' + current("contact") + ">Contact</a>" +
         "</nav>" +
@@ -87,6 +88,7 @@
         "<div><h2>SERVICES</h2>" + itemLinks(services) + "</div>" +
         "<div><h2>EVENTS</h2>" + itemLinks(events) +
           '<a href="' + href("social.html") + '">Social Media</a>' +
+          '<a href="' + href("gallery.html") + '">Gallery</a>' +
           '<a href="' + href("reviews.html") + '">Reviews</a>' +
           '<a href="' + href("contact.html") + '">Contact</a></div>' +
         "<div><h2>CONTACT</h2>" +
@@ -98,7 +100,11 @@
           '<a class="social" href="https://www.instagram.com/atlanta_dhamaka_events/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm10 2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-5 3.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 2A1.8 1.8 0 1 0 13.8 12 1.8 1.8 0 0 0 12 10.2zM17.4 6.6a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg>Instagram</a>' +
           '<a class="social" href="https://wa.me/19432385942" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3zm5.2 12.7c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.2-2.9-.6-2.4-1-4-3.4-4.1-3.6-.1-.2-1-1.3-1-2.5s.6-1.8.9-2 .5-.3.6-.3h.5c.2 0 .4 0 .5.4.2.6.7 2 .7 2.1.1.1 0 .3-.1.4l-.3.4c-.1.1-.3.3-.1.5.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.4.2.1.4.1.5-.1l.6-.7c.2-.2.3-.2.5-.1l1.8.8c.2.1.4.2.4.3.1.2 0 .7-.2 1.1z"/></svg>Whatsapp</a></div>' +
       "</div>" +
-      '<div class="wrap legal"><a href="' + href("sitemap.html") + '">Sitemap</a><span>© ' + new Date().getFullYear() + " Atlanta Dhamaka Event Management</span></div>";
+      '<div class="wrap legal">' +
+        '<a href="' + href("sitemap.html") + '">Sitemap</a>' +
+        '<span>© ' + new Date().getFullYear() + " Atlanta Dhamaka Event Management</span>" +
+        '<span class="credit">Designed and Developed by Vega Global Services LLP</span>' +
+      "</div>";
   }
 
   var toggle = document.querySelector(".nav-toggle");
@@ -203,8 +209,6 @@
       link.style.setProperty("overflow", "hidden", "important");
     });
   }
-  var feedOrigin = "https://atlantadhamaka-feeds.vegaglobalservicesllp.workers.dev";
-
   function escapeText(text) {
     return String(text == null ? "" : text)
       .replace(/&/g, "&amp;")
@@ -213,42 +217,84 @@
       .replace(/"/g, "&quot;");
   }
 
-  function loadCloudFeeds() {
+  function loadLocalFeeds() {
     var shortsRow = document.querySelector(".shorts-row");
     var igGrid = document.querySelector(".ig-grid");
     if (!shortsRow && !igGrid) return;
-    fetch(feedOrigin + "/feeds").then(function (response) {
-      if (!response.ok) return null;
-      return response.json();
-    }).then(function (data) {
-      if (!data) return;
-      if (shortsRow && data.shorts && data.shorts.length === 8) {
-        shortsRow.innerHTML = data.shorts.map(function (short) {
-          var id = encodeURIComponent(short.id);
-          return '<a class="short" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener noreferrer">' +
-            '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="' + escapeText(short.title) + '">' +
-            "<span>" + escapeText(short.title) + "</span></a>";
-        }).join("");
-      }
-      if (igGrid && data.reels && data.reels.length === 8) {
-        igGrid.innerHTML = data.reels.map(function (reel) {
-          var id = encodeURIComponent(reel.id);
-          return '<a href="https://www.instagram.com/atlanta_dhamaka_events/reel/' + id + '/" target="_blank" rel="noopener noreferrer">' +
-            '<img src="' + feedOrigin + "/reel/" + id + '" alt="' + escapeText(reel.alt || "Atlanta Dhamaka Events reel") + '"></a>';
-        }).join("");
-      }
-      if (data.instagram) {
-        var stats = document.querySelectorAll(".ig-stats strong");
-        if (stats.length === 3) {
-          stats[0].textContent = data.instagram.posts;
-          stats[1].textContent = data.instagram.followers;
-          stats[2].textContent = data.instagram.following;
+    fetch(href("data/feeds.json"), { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) return null;
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+        if (shortsRow && data.shorts && data.shorts.length) {
+          shortsRow.innerHTML = data.shorts.slice(0, 8).map(function (short) {
+            var id = encodeURIComponent(short.id);
+            return (
+              '<a class="short" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener noreferrer">' +
+              '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="' + escapeText(short.title) + '">' +
+              "<span>" + escapeText(short.title) + "</span></a>"
+            );
+          }).join("");
         }
-      }
-    }).catch(function () {});
+        if (igGrid && data.reels && data.reels.length) {
+          igGrid.innerHTML = data.reels.slice(0, 8).map(function (reel) {
+            var id = encodeURIComponent(reel.id);
+            var alt = escapeText(reel.alt || "Atlanta Dhamaka Events reel");
+            return (
+              '<a href="https://www.instagram.com/atlanta_dhamaka_events/reel/' + id + '/" target="_blank" rel="noopener noreferrer">' +
+              '<img src="' + href("images/instagram/reels/" + id + ".jpg") + '" alt="' + alt + '"></a>'
+            );
+          }).join("");
+        }
+        if (data.instagram) {
+          var stats = document.querySelectorAll(".ig-stats strong");
+          if (stats.length === 3) {
+            if (data.instagram.posts) stats[0].textContent = data.instagram.posts;
+            if (data.instagram.followers) stats[1].textContent = data.instagram.followers;
+            if (data.instagram.following) stats[2].textContent = data.instagram.following;
+          }
+        }
+      })
+      .catch(function () {});
   }
 
-  loadCloudFeeds();
+  loadLocalFeeds();
+
+  function loadSiteGallery() {
+    var root = document.getElementById("drive-gallery");
+    if (!root) return;
+    fetch(href("gallery-list.php"), { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("gallery unavailable");
+        return response.json();
+      })
+      .then(function (data) {
+        var photos = (data && data.photos) || [];
+        if (!photos.length) {
+          root.innerHTML = '<p class="drive-gallery-status">No photos yet. Add image files to the images/gallery folder on the server.</p>';
+          return;
+        }
+        root.innerHTML = photos
+          .map(function (photo) {
+            var src = href(photo.src || "");
+            var alt = escapeText(photo.name || "Atlanta Dhamaka event photo");
+            return (
+              '<figure class="drive-gallery-item">' +
+              '<a href="' + src + '" target="_blank" rel="noopener noreferrer">' +
+              '<img src="' + src + '" alt="' + alt + '" loading="lazy"></a>' +
+              "</figure>"
+            );
+          })
+          .join("");
+      })
+      .catch(function () {
+        root.innerHTML = '<p class="drive-gallery-status">Photos could not be loaded right now. Please try again later.</p>';
+      });
+  }
+
+  loadSiteGallery();
 
   var reviewFeed = document.querySelector(".live-feed");
   if (reviewFeed) {

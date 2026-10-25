@@ -458,6 +458,40 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: 13px;
   letter-spacing: 0.06em;
 }
+.drive-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 8px 0 48px;
+}
+.drive-gallery-item {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(240, 215, 140, 0.35);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.45),
+    0 0 18px rgba(212, 175, 55, 0.18);
+}
+.drive-gallery-item a {
+  display: block;
+  line-height: 0;
+}
+.drive-gallery-item img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.drive-gallery-item a:hover img {
+  transform: scale(1.04);
+}
+.drive-gallery-status {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-weight: 300;
+  margin: 12px 0 40px;
+}
 
 .steps {
   display: grid;
@@ -930,10 +964,16 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold-2); }
   border-top: 1px solid var(--line-soft);
   padding-top: 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   align-items: center;
 }
 .legal a { display: inline; margin: 0; }
+.legal .credit {
+  margin-left: auto;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
 
 .sitemap-grid {
   display: grid;
@@ -961,7 +1001,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold-2); }
 }
 
 @media (max-width: 980px) {
-  .card-grid, .steps, .foot-grid, .review-grid { grid-template-columns: 1fr 1fr; }
+  .card-grid, .steps, .foot-grid, .review-grid, .drive-gallery { grid-template-columns: 1fr 1fr; }
   .event-grid { grid-template-columns: 1fr 1fr; }
   .layout, .contact-grid { grid-template-columns: 1fr; }
   .sitemap-grid { grid-template-columns: 1fr 1fr; }
@@ -991,9 +1031,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold-2); }
     background: transparent;
   }
   .dropdown.is-open .dropdown-panel { display: grid; }
-  .card-grid, .event-grid, .steps, .checks, .foot-grid, .checks-inline, .review-grid, .sitemap-grid {
+  .card-grid, .event-grid, .steps, .checks, .foot-grid, .checks-inline, .review-grid, .sitemap-grid, .drive-gallery {
     grid-template-columns: 1fr;
   }
+  .drive-gallery-item img { height: 220px; }
   .g-card { min-height: 300px; }
   .ig-follow { margin-left: 0; }
   .ig-grid { grid-template-columns: 1fr 1fr; }
@@ -1003,6 +1044,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold-2); }
   .gallery img,
   .gallery figure:first-child img { height: 220px; min-height: 0; }
   .brand strong { letter-spacing: 0.08em; font-size: 12px; }
+  .legal .credit { margin-left: 0; width: 100%; }
   .arch { height: 86px; }
   .arch text { font-size: 22px; letter-spacing: 2px; }
   .hero { padding-top: 36px; }

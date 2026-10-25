@@ -1,0 +1,4 @@
+# Allow feeds.json for the Social page; block logs and other files.
+<FilesMatch "(?i)^(update\.log|.*\.php)$">
+  Require all denied
+</FilesMatch>
